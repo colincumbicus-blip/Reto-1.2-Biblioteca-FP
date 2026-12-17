@@ -4,6 +4,8 @@ import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.time.LocalDate;
+import java.time.format.DateTimeParseException;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -12,6 +14,8 @@ import java.util.Map;
 /** Lógica de negocio del catálogo y los préstamos. */
 public class Biblioteca {
     private static final Path ARCHIVO = Path.of("data", "libros.csv");
+    /** Duración del préstamo en días (ver docs/fechas-limite.md). */
+    public static final int DIAS_PRESTAMO = 14;
 
     private final Map<Integer, Libro> libros = new LinkedHashMap<>();
     private int siguienteId = 1;
@@ -29,7 +33,9 @@ public class Biblioteca {
     public boolean prestar(int id, String persona) {
         Libro libro = libros.get(id);
         if (libro == null || !libro.disponible()) return false;
-        libros.put(id, new Libro(id, libro.titulo(), libro.autor(), validar(persona)));
+        LocalDate hoy = LocalDate.now();
+        libros.put(id, new Libro(id, libro.titulo(), libro.autor(), validar(persona),
+                hoy, hoy.plusDays(DIAS_PRESTAMO)));
         return true;
     }
 
@@ -47,15 +53,29 @@ public class Biblioteca {
         return true;
     }
 
+    /** Libros prestados cuya fecha límite ya pasó. */
+    public List<Libro> vencidos() {
+        return vencidos(LocalDate.now());
+    }
+
+    public List<Libro> vencidos(LocalDate hoy) {
+        List<Libro> resultado = new ArrayList<>();
+        for (Libro libro : libros.values()) {
+            if (libro.vencido(hoy)) resultado.add(libro);
+        }
+        return resultado;
+    }
+
     /** Guarda el catálogo en data/libros.csv (formato de docs/persistencia.md). */
     public void guardar() throws IOException {
         Files.createDirectories(ARCHIVO.getParent());
         List<String> lineas = new ArrayList<>();
         for (Libro libro : libros.values()) {
             String prestatario = libro.prestatario() == null ? "" : limpiar(libro.prestatario());
-            // Los dos últimos campos (fechas) quedan vacíos hasta la v1.2.
+            String prestamo = libro.fechaPrestamo() == null ? "" : libro.fechaPrestamo().toString();
+            String limite = libro.fechaLimite() == null ? "" : libro.fechaLimite().toString();
             lineas.add(libro.id() + ";" + limpiar(libro.titulo()) + ";"
-                    + limpiar(libro.autor()) + ";" + prestatario + ";;");
+                    + limpiar(libro.autor()) + ";" + prestatario + ";" + prestamo + ";" + limite);
         }
         Files.write(ARCHIVO, lineas, StandardCharsets.UTF_8);
     }
@@ -80,13 +100,25 @@ public class Biblioteca {
                 throw new IllegalArgumentException("ID repetido: " + id);
             }
             String prestatario = campos[3].isBlank() ? null : validar(campos[3]);
-            cargados.put(id, new Libro(id, validar(campos[1]), validar(campos[2]), prestatario));
+            LocalDate prestamo = leerFecha(campos[4]);
+            LocalDate limite = leerFecha(campos[5]);
+            cargados.put(id, new Libro(id, validar(campos[1]), validar(campos[2]),
+                    prestatario, prestamo, limite));
             maximoId = Math.max(maximoId, id);
         }
         libros.clear();
         libros.putAll(cargados);
         siguienteId = maximoId + 1;
         return true;
+    }
+
+    private static LocalDate leerFecha(String texto) {
+        if (texto.isBlank()) return null;
+        try {
+            return LocalDate.parse(texto.strip());
+        } catch (DateTimeParseException ex) {
+            throw new IllegalArgumentException("fecha incorrecta: " + texto);
+        }
     }
 
     private static String limpiar(String texto) {
