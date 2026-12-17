@@ -73,4 +73,4 @@ Las plantillas de ramas, commits, Milestones y Releases se consultan manualmente
 ## Novedades
 
 ### v1.1 – Persistencia
-Los datos se guardarán en `data/libros.csv`. Ver [docs/persistencia.md](docs/persistencia.md).
+Los datos se guardan en `data/libros.csv` al salir y se cargan al iniciar. Ver [docs/persistencia.md](docs/persistencia.md).
