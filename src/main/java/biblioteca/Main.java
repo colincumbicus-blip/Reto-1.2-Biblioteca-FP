@@ -1,13 +1,19 @@
 package biblioteca;
 
+import java.io.IOException;
 import java.util.Scanner;
 
 /** Interfaz de consola. */
 public class Main {
     public static void main(String[] args) {
         Biblioteca biblioteca = new Biblioteca();
-        biblioteca.agregar("Don Quijote de la Mancha", "Miguel de Cervantes");
-        biblioteca.agregar("La metamorfosis", "Franz Kafka");
+        try {
+            if (!biblioteca.cargar()) cargarEjemplos(biblioteca);
+        } catch (IOException | IllegalArgumentException ex) {
+            System.out.println("Aviso: no se pudo leer data/libros.csv (" + ex.getMessage()
+                    + "). Se usa el catálogo de ejemplo.");
+            cargarEjemplos(biblioteca);
+        }
         try (Scanner entrada = new Scanner(System.in)) {
             while (true) {
                 System.out.println("\n=== Biblioteca-FP v1.0 ===");
@@ -43,7 +49,7 @@ public class Main {
                             int id = Integer.parseInt(leer(entrada, "ID: "));
                             System.out.println(biblioteca.eliminar(id) ? "Libro eliminado." : "Libro inexistente o prestado.");
                         }
-                        case "0" -> { System.out.println("Hasta pronto."); return; }
+                        case "0" -> { guardar(biblioteca); System.out.println("Hasta pronto."); return; }
                         default -> System.out.println("Opción no válida.");
                     }
                 } catch (IllegalArgumentException ex) {
@@ -58,5 +64,18 @@ public class Main {
     private static String leer(Scanner entrada, String mensaje) {
         System.out.print(mensaje);
         return entrada.nextLine();
+    }
+
+    private static void cargarEjemplos(Biblioteca biblioteca) {
+        biblioteca.agregar("Don Quijote de la Mancha", "Miguel de Cervantes");
+        biblioteca.agregar("La metamorfosis", "Franz Kafka");
+    }
+
+    private static void guardar(Biblioteca biblioteca) {
+        try {
+            biblioteca.guardar();
+        } catch (IOException ex) {
+            System.out.println("No se pudieron guardar los datos: " + ex.getMessage());
+        }
     }
 }
