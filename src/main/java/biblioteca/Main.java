@@ -1,6 +1,8 @@
 package biblioteca;
 
 import java.io.IOException;
+import java.time.LocalDate;
+import java.time.temporal.ChronoUnit;
 import java.util.Scanner;
 
 /** Interfaz de consola. */
@@ -16,8 +18,8 @@ public class Main {
         }
         try (Scanner entrada = new Scanner(System.in)) {
             while (true) {
-                System.out.println("\n=== Biblioteca-FP v1.0 ===");
-                System.out.println("1. Listar libros\n2. Añadir libro\n3. Prestar libro\n4. Devolver libro\n5. Eliminar libro\n0. Salir");
+                System.out.println("\n=== Biblioteca-FP v1.2 ===");
+                System.out.println("1. Listar libros\n2. Añadir libro\n3. Prestar libro\n4. Devolver libro\n5. Eliminar libro\n6. Listar préstamos vencidos\n0. Salir");
                 System.out.print("Opción: ");
                 if (!entrada.hasNextLine()) return;
                 String opcion = entrada.nextLine().strip();
@@ -26,7 +28,11 @@ public class Main {
                         case "1" -> {
                             if (biblioteca.listar().isEmpty()) System.out.println("Catálogo vacío.");
                             for (Libro libro : biblioteca.listar()) {
-                                String estado = libro.disponible() ? "Disponible" : "Prestado a " + libro.prestatario();
+                                String estado = "Disponible";
+                                if (!libro.disponible()) {
+                                    estado = "Prestado a " + libro.prestatario();
+                                    if (libro.fechaLimite() != null) estado += " (hasta " + libro.fechaLimite() + ")";
+                                }
                                 System.out.printf("%d | %s | %s | %s%n", libro.id(), libro.titulo(), libro.autor(), estado);
                             }
                         }
@@ -39,7 +45,13 @@ public class Main {
                         case "3" -> {
                             int id = Integer.parseInt(leer(entrada, "ID: "));
                             String persona = leer(entrada, "Nombre del prestatario: ");
-                            System.out.println(biblioteca.prestar(id, persona) ? "Préstamo registrado." : "Libro inexistente o no disponible.");
+                            if (biblioteca.prestar(id, persona)) {
+                                Libro prestado = biblioteca.listar().stream()
+                                        .filter(l -> l.id() == id).findFirst().orElseThrow();
+                                System.out.println("Préstamo registrado. Fecha límite: " + prestado.fechaLimite());
+                            } else {
+                                System.out.println("Libro inexistente o no disponible.");
+                            }
                         }
                         case "4" -> {
                             int id = Integer.parseInt(leer(entrada, "ID: "));
@@ -48,6 +60,15 @@ public class Main {
                         case "5" -> {
                             int id = Integer.parseInt(leer(entrada, "ID: "));
                             System.out.println(biblioteca.eliminar(id) ? "Libro eliminado." : "Libro inexistente o prestado.");
+                        }
+                        case "6" -> {
+                            var vencidos = biblioteca.vencidos();
+                            if (vencidos.isEmpty()) System.out.println("No hay préstamos vencidos.");
+                            for (Libro libro : vencidos) {
+                                long retraso = ChronoUnit.DAYS.between(libro.fechaLimite(), LocalDate.now());
+                                System.out.printf("%d | %s | %s | límite %s | %d días de retraso%n",
+                                        libro.id(), libro.titulo(), libro.prestatario(), libro.fechaLimite(), retraso);
+                            }
                         }
                         case "0" -> { guardar(biblioteca); System.out.println("Hasta pronto."); return; }
                         default -> System.out.println("Opción no válida.");
