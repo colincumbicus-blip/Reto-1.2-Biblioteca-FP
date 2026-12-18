@@ -93,3 +93,11 @@ java -cp out PruebasV12
 Resultados en [tests/resultados-v1.2.md](tests/resultados-v1.2.md).
 
 Historial de préstamos (v1.3): ver [docs/historial.md](docs/historial.md).
+
+
+### Pruebas del historial de préstamos (v1.3)
+```
+javac -encoding UTF-8 -cp out -d out tests/PruebasV13.java
+java -cp out PruebasV13
+```
+Resultados en [tests/resultados-v1.3.md](tests/resultados-v1.3.md).
