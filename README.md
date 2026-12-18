@@ -1,6 +1,6 @@
-# Biblioteca-FP v1.0 — Reto 1.2
+# Biblioteca-FP v1.3 — Reto 1.2
 
-Aplicación de consola en Java para gestionar el catálogo y los préstamos de una biblioteca. Permite añadir, listar, prestar, devolver y eliminar libros disponibles. Incluye dos libros de ejemplo al arrancar. Los datos se mantienen en memoria y se pierden al cerrar. No requiere Maven, Gradle ni base de datos.
+Aplicación de consola en Java para gestionar el catálogo y los préstamos de una biblioteca. Permite añadir, listar, prestar, devolver y eliminar libros, controlar fechas límite de devolución y consultar el historial de préstamos. Incluye dos libros de ejemplo al arrancar. Guarda los datos en `data/` al salir y los carga al iniciar. No requiere Maven, Gradle ni base de datos.
 
 ## 1. Requisitos e instalación
 
@@ -39,6 +39,14 @@ java -cp out biblioteca.Main
 | 3 | Prestar un libro disponible indicando ID y prestatario. |
 | 4 | Devolver un libro prestado indicando ID. |
 | 5 | Eliminar un libro disponible por ID. |
+| 6 | Listar los préstamos vencidos con sus días de retraso. |
+| 7 | Ver el historial de préstamos de un libro por ID. |
+| 6 | Listar los préstamos vencidos con sus días de retraso. |
+| 7 | Ver el historial de préstamos de un libro por ID. |
+| 6 | Listar los préstamos vencidos con sus días de retraso. |
+| 7 | Ver el historial de préstamos de un libro por ID. |
+| 6 | Listar los préstamos vencidos con sus días de retraso. |
+| 7 | Ver el historial de préstamos de un libro por ID. |
 | 0 | Salir. |
 
 ## 4. Estructura
@@ -75,27 +83,24 @@ Las plantillas de ramas, commits, Milestones y Releases se consultan manualmente
 ### v1.1 – Persistencia
 Los datos se guardan en `data/libros.csv` al salir y se cargan al iniciar. Ver [docs/persistencia.md](docs/persistencia.md).
 
-### v1.2 – Fechas límite de devolución
-Diseño en [docs/fechas-limite.md](docs/fechas-limite.md).
-
-### Pruebas de persistencia (v1.1)
 ```
 javac -encoding UTF-8 -cp out -d out tests/PruebasPersistencia.java
 java -cp out PruebasPersistencia
 ```
 Resultados en [tests/resultados-v1.1.md](tests/resultados-v1.1.md).
 
-### Pruebas de fechas límite (v1.2)
+### v1.2 – Fechas límite de devolución
+Al prestar un libro se guardan la fecha de préstamo y una fecha límite de 14 días. La opción 6 lista los préstamos vencidos con sus días de retraso. Ver [docs/fechas-limite.md](docs/fechas-limite.md).
+
 ```
 javac -encoding UTF-8 -cp out -d out tests/PruebasV12.java
 java -cp out PruebasV12
 ```
 Resultados en [tests/resultados-v1.2.md](tests/resultados-v1.2.md).
 
-Historial de préstamos (v1.3): ver [docs/historial.md](docs/historial.md).
+### v1.3 – Historial de préstamos
+Cada devolución se registra en el historial, que se guarda en `data/historial.csv`. La opción 7 muestra el historial de un libro por ID. Ver [docs/historial.md](docs/historial.md).
 
-
-### Pruebas del historial de préstamos (v1.3)
 ```
 javac -encoding UTF-8 -cp out -d out tests/PruebasV13.java
 java -cp out PruebasV13
