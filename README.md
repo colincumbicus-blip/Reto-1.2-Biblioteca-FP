@@ -84,3 +84,10 @@ javac -encoding UTF-8 -cp out -d out tests/PruebasPersistencia.java
 java -cp out PruebasPersistencia
 ```
 Resultados en [tests/resultados-v1.1.md](tests/resultados-v1.1.md).
+
+### Pruebas de fechas límite (v1.2)
+```
+javac -encoding UTF-8 -cp out -d out tests/PruebasV12.java
+java -cp out PruebasV12
+```
+Resultados en [tests/resultados-v1.2.md](tests/resultados-v1.2.md).
