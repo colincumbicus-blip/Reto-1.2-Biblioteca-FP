@@ -91,3 +91,5 @@ javac -encoding UTF-8 -cp out -d out tests/PruebasV12.java
 java -cp out PruebasV12
 ```
 Resultados en [tests/resultados-v1.2.md](tests/resultados-v1.2.md).
+
+Historial de préstamos (v1.3): ver [docs/historial.md](docs/historial.md).
