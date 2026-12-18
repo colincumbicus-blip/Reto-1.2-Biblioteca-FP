@@ -16,10 +16,16 @@ public class Main {
                     + "). Se usa el catálogo de ejemplo.");
             cargarEjemplos(biblioteca);
         }
+        try {
+            biblioteca.cargarHistorial();
+        } catch (IOException | IllegalArgumentException ex) {
+            System.out.println("Aviso: no se pudo leer data/historial.csv (" + ex.getMessage()
+                    + "). El historial empieza vacío.");
+        }
         try (Scanner entrada = new Scanner(System.in)) {
             while (true) {
-                System.out.println("\n=== Biblioteca-FP v1.2 ===");
-                System.out.println("1. Listar libros\n2. Añadir libro\n3. Prestar libro\n4. Devolver libro\n5. Eliminar libro\n6. Listar préstamos vencidos\n0. Salir");
+                System.out.println("\n=== Biblioteca-FP v1.3 ===");
+                System.out.println("1. Listar libros\n2. Añadir libro\n3. Prestar libro\n4. Devolver libro\n5. Eliminar libro\n6. Listar préstamos vencidos\n7. Ver historial de un libro\n0. Salir");
                 System.out.print("Opción: ");
                 if (!entrada.hasNextLine()) return;
                 String opcion = entrada.nextLine().strip();
@@ -68,6 +74,21 @@ public class Main {
                                 long retraso = ChronoUnit.DAYS.between(libro.fechaLimite(), LocalDate.now());
                                 System.out.printf("%d | %s | %s | límite %s | %d días de retraso%n",
                                         libro.id(), libro.titulo(), libro.prestatario(), libro.fechaLimite(), retraso);
+                            }
+                        }
+                        case "7" -> {
+                            int id = Integer.parseInt(leer(entrada, "ID: "));
+                            var registros = biblioteca.historial(id);
+                            if (registros.isEmpty()) {
+                                System.out.println("Este libro no tiene historial.");
+                            } else {
+                                System.out.println("Historial del libro " + id + " (" + registros.get(0).titulo() + "):");
+                                for (Biblioteca.Registro registro : registros) {
+                                    String prestamo = registro.fechaPrestamo() == null
+                                            ? "sin fecha" : registro.fechaPrestamo().toString();
+                                    System.out.printf("%s | %s -> %s%n",
+                                            registro.prestatario(), prestamo, registro.fechaDevolucion());
+                                }
                             }
                         }
                         case "0" -> { guardar(biblioteca); System.out.println("Hasta pronto."); return; }

@@ -30,10 +30,12 @@ Las fechas usan el formato AAAA-MM-DD. Ejemplo de una línea:
 
 ## Cómo se consulta
 
-Una nueva opción del menú, "Ver historial de préstamos", muestra los registros del más reciente al más antiguo. Si todavía no hay ninguno, muestra "No hay préstamos devueltos."
+La opción 7 del menú, "Ver historial de un libro", pide el ID del libro y muestra sus préstamos ya devueltos, del más reciente al más antiguo. Si el libro no tiene historial, muestra "Este libro no tiene historial."
 
 ## Ejemplo de salida por pantalla
 
-    === Historial de préstamos ===
-    2 | La metamorfosis | Luis | 2027-07-05 -> 2027-07-08
-    1 | Don Quijote de la Mancha | Ana | 2027-07-01 -> 2027-07-10
+    Opción: 7
+    ID: 1
+    Historial del libro 1 (Don Quijote de la Mancha):
+    Luis | 2027-07-12 -> 2027-07-20
+    Ana | 2027-07-01 -> 2027-07-10
