@@ -75,9 +75,19 @@ Las plantillas de ramas, commits, Milestones y Releases se consultan manualmente
 ### v1.1 – Persistencia
 Los datos se guardan en `data/libros.csv` al salir y se cargan al iniciar. Ver [docs/persistencia.md](docs/persistencia.md).
 
+### v1.2 – Fechas límite de devolución
+Diseño en [docs/fechas-limite.md](docs/fechas-limite.md).
+
 ### Pruebas de persistencia (v1.1)
 ```
 javac -encoding UTF-8 -cp out -d out tests/PruebasPersistencia.java
 java -cp out PruebasPersistencia
 ```
 Resultados en [tests/resultados-v1.1.md](tests/resultados-v1.1.md).
+
+### Pruebas de fechas límite (v1.2)
+```
+javac -encoding UTF-8 -cp out -d out tests/PruebasV12.java
+java -cp out PruebasV12
+```
+Resultados en [tests/resultados-v1.2.md](tests/resultados-v1.2.md).
